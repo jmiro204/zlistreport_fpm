@@ -1,0 +1,48 @@
+specVersion: "4.0"
+metadata:
+  name: sap.ui.demoapps.rta.fiorielements
+type: application
+server:
+  customMiddleware:
+    - name: fiori-tools-proxy
+      afterMiddleware: compression
+      configuration:
+        ignoreCertErrors: false
+        ui5:
+          path:
+            - /resources
+            - /test-resources
+          url: https://ui5.sap.com
+          version: 1.120.38
+    - name: fiori-tools-appreload
+      afterMiddleware: compression
+      configuration:
+        port: 35729
+        path: webapp
+        delay: 300
+    - name: fiori-tools-preview
+      afterMiddleware: fiori-tools-appreload
+      configuration:
+        adp:
+          target:
+            client: '100'
+            url: https://vhhrlds4ci.sap.hiperusera.es:44300
+            authenticationType: basic
+          ignoreCertErrors: false
+        component: sap.ui.demoapps.rta.fiorielements
+        ui5Theme: sap_horizon
+    - name: fiori-tools-proxy
+      afterMiddleware: fiori-tools-preview
+      configuration:
+        ignoreCertErrors: false # If set to true, certificate errors will be ignored. E.g. self-signed certificates will be accepted
+        backend:
+          - client: '100'
+            url: https://vhhrlds4ci.sap.hiperusera.es:44300
+            authenticationType: basic
+            path: /sap
+        ui5:
+          path:
+            - /resources
+            - /test-resources
+          url: https://ui5.sap.com
+          version: 1.120.41
